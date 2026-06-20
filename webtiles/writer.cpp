@@ -17,20 +17,13 @@ namespace {
 
 constexpr Zoom MAX_ZOOM = 24;
 
-Zoom calcMaxZoom(const index::IndexMap& indexMap)
-{
-    WT_ASSERT(!indexMap.empty());
-    return std::ranges::max_element(indexMap, {}, [](const auto& kv) { return kv.first.z; })
-        ->first.z;
-}
-
 ZoomLevels calcBlockLevels(Zoom maxZoom)
 {
     if (maxZoom <= 8) {
         return {0, maxZoom + 1};
     }
     if (maxZoom <= 15) {
-        // 9 -> [4],
+        // 9 -> [4]
         // 10..11 -> [5]
         // 12..13 -> [6]
         // 14..15 -> [7]
@@ -75,26 +68,19 @@ void writeIndex(
     const WriterParams& writerParams,
     index::IndexMap indexMap)
 {
-    Zoom maxZoom;
-    ZoomLevels blockLevels;
+    Zoom maxZoom = 0;
+    for (const auto& [tileId, tileLocation] : indexMap) {
+        maxZoom = std::max(maxZoom, tileId.z);
+    }
+    WT_ASSERT(maxZoom <= MAX_ZOOM);
 
-    if (writerParams.blockLevels) {
-        maxZoom = writerParams.blockLevels->back() - 1;
-        blockLevels = *writerParams.blockLevels;
-        WT_ASSERT(writerParams.indexFormat != IndexFormat::BasicPlain);
-        WT_ASSERT(indexMap.empty() || calcMaxZoom(indexMap) <= maxZoom);
-    } else if (indexMap.empty()) {
-        maxZoom = MAX_ZOOM;
-        blockLevels = {};
-    } else if (writerParams.indexFormat == IndexFormat::BasicPlain) {
-        maxZoom = calcMaxZoom(indexMap);
+    ZoomLevels blockLevels;
+    if (writerParams.indexFormat == IndexFormat::BasicPlain) {
         blockLevels = ZoomLevels(maxZoom + 2);
         std::iota(blockLevels.begin(), blockLevels.end(), 0);
     } else {
-        maxZoom = calcMaxZoom(indexMap);
         blockLevels = calcBlockLevels(maxZoom);
     }
-    WT_ASSERT(maxZoom <= MAX_ZOOM);
 
     fbs::IndexHeader& indexHeader = header.mutable_index_header();
     indexHeader.mutate_magic(fbs::IndexMagic::IndexMagic_Value);

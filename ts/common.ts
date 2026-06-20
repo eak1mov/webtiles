@@ -62,9 +62,6 @@ export class WebtilesError extends Error { }
 export class InvalidDatasetError extends WebtilesError {
   public constructor() { super("Invalid dataset"); }
 }
-export class InvalidRequestError extends WebtilesError {
-  public constructor() { super("Invalid tile request"); }
-}
 export class InvalidFileFormatError extends WebtilesError {
   public constructor() { super("Invalid file format"); }
 }

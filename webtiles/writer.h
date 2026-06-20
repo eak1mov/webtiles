@@ -26,9 +26,6 @@ struct WriterParams {
     std::string metadata = "";
     std::string extendedHeader = "";
     IndexFormat indexFormat = IndexFormat::Sparse;
-    // zoom levels of block roots (for index performance fine-tuning),
-    // do not change unless you understand what you're doing
-    std::optional<ZoomLevels> blockLevels = std::nullopt;
 };
 
 std::unique_ptr<Writer> createWriter(const WriterParams& writerParams);

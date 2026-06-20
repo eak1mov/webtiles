@@ -24,7 +24,6 @@ local SparseLocations = require("webtiles.fbs.SparseLocations")
 
 local PACKED_LOCATION_SIZE = 8
 local ERROR_INVALID_DATASET = setmetatable({}, {__tostring = function() return "Invalid dataset" end})
-local ERROR_INVALID_REQUEST = setmetatable({}, {__tostring = function() return "Invalid request" end})
 local ERROR_INVALID_FILE_FORMAT = setmetatable({}, {__tostring = function() return "Invalid file format" end})
 local ERROR_INVALID_VERSION = setmetatable({}, {__tostring = function() return "Invalid version" end})
 
@@ -307,10 +306,10 @@ local function readTileLocation(x, y, z, fileAccess)
     local extendedHeader = string.sub(headerData, tonumber(extendedBegin), tonumber(extendedEnd))
 
     if z > indexHeader:MaxZoom() then
-        error(ERROR_INVALID_REQUEST)
+        return {offset = 0, size = 0}, extendedHeader
     end
-    local blockLevelsMask = indexHeader:BlockLevelsMask()
 
+    local blockLevelsMask = indexHeader:BlockLevelsMask()
     local blockLevels = {}
     local blockLevelsCount = 0
     for i = 0, 30 do
@@ -319,9 +318,8 @@ local function readTileLocation(x, y, z, fileAccess)
             blockLevels[blockLevelsCount] = i
         end
     end
-
     if blockLevelsCount == 0 then
-        return {offset = 0, size = 0}, extendedHeader
+        error(ERROR_INVALID_DATASET)
     end
 
     local tileId = {x = x, y = y, z = z}
@@ -369,7 +367,6 @@ local m = {}
 m.readTileData = readTileData
 m.readTileLocation = readTileLocation
 m.ERROR_INVALID_DATASET = ERROR_INVALID_DATASET
-m.ERROR_INVALID_REQUEST = ERROR_INVALID_REQUEST
 m.ERROR_INVALID_FILE_FORMAT = ERROR_INVALID_FILE_FORMAT
 m.ERROR_INVALID_VERSION = ERROR_INVALID_VERSION
 return m

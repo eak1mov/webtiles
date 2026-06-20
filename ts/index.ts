@@ -4,7 +4,6 @@ export {
   type FileAccessFunc,
   InvalidFileFormatError,
   InvalidVersionError,
-  InvalidRequestError,
   InvalidDatasetError,
   WebtilesError,
 } from "./common";

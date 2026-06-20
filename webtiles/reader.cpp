@@ -62,7 +62,7 @@ FileData ReaderImpl::readTileData(TileId tileId) const
 
 PackedLocation ReaderImpl::readTileLocation(TileId tileId) const
 {
-    if (tileId.z > header_.index_header().max_zoom()) {
+    if (tileId.z >= 32) {
         throw InvalidRequestError("Invalid zoom=" + std::to_string(tileId.z));
     }
     if (tileId.x >= (1U << tileId.z)) {
@@ -70,6 +70,10 @@ PackedLocation ReaderImpl::readTileLocation(TileId tileId) const
     }
     if (tileId.y >= (1U << tileId.z)) {
         throw InvalidRequestError("Invalid y=" + std::to_string(tileId.y));
+    }
+
+    if (tileId.z > header_.index_header().max_zoom()) {
+        return {.offset = 0, .size = 0};
     }
 
     auto indexAccess = [this](PackedLocation location) {

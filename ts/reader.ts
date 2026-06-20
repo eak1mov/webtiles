@@ -40,7 +40,7 @@ export class Reader {
     const indexHeader: fbs.IndexHeader = this.header.indexHeader()!;
 
     if (z > indexHeader.maxZoom()) {
-      throw new ic.InvalidRequestError();
+      return new ArrayBuffer(0);
     }
 
     const blockLevelsMask = Number(indexHeader.blockLevelsMask());
@@ -50,9 +50,8 @@ export class Reader {
         blockLevels.push(zoom);
       }
     }
-
     if (!blockLevels.length) {
-      return new ArrayBuffer(0);
+      throw new ic.InvalidDatasetError();
     }
 
     const tileId: ic.TileId = { x, y, z };
