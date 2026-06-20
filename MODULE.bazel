@@ -1,0 +1,7 @@
+"""
+WebTiles: Modern Tile Storage Format
+"""
+
+module(name = "webtiles", version = "0.3.0")
+
+bazel_dep(name = "flatbuffers", version = "25.12.19")
