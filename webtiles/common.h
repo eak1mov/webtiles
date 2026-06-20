@@ -48,35 +48,44 @@ static_assert(sizeof(PackedLocation) == sizeof(uint64_t));
 using Zoom = uint32_t;
 using ZoomLevels = std::vector<Zoom>;
 
-// owning / non-owning reference to memory,
-// can be useful for memory stored in cache (with custom deleter)
-class FileData {
+// Provides uniform interface for reading local or remote file data regardless
+// of underlying access method (standard I/O, mmap, HTTP Range, in-memory caches
+// with custom deleters). Supports both owning and non-owning data access.
+class SharedBuffer {
 public:
-    FileData(std::string_view data)
-        : data_{data.data(), [](auto) {}}
-        , size_{data.size()}
-    { }
-    FileData(std::shared_ptr<const std::string> data)
-        : data_{data, data->data()}
-        , size_{data->size()}
-    { }
-    FileData(std::shared_ptr<const char> data, size_t size)
+    SharedBuffer(std::shared_ptr<const char[]> data, size_t size)
         : data_{std::move(data)}
         , size_{size}
     { }
+    SharedBuffer(std::shared_ptr<const std::string> data)
+        : data_{data, data->data()} // aliasing constructor
+        , size_{data->size()}
+    { }
+    SharedBuffer(std::string&& data)
+        : SharedBuffer{std::make_shared<const std::string>(std::move(data))}
+    { }
+
+    template<typename R = std::string_view>
+    static SharedBuffer nonOwning(R buffer)
+    {
+        // aliasing constructor, without allocations
+        return {{std::shared_ptr<const char[]>(), buffer.data()}, buffer.size()};
+    }
 
     const char* data() const { return data_.get(); }
     size_t size() const { return size_; }
 
-    operator std::string_view() const { return {data(), size()}; }
-    bool operator==(std::string_view other) const { return other == std::string_view{*this}; }
+    std::string_view view() const { return {data(), size()}; }
+
+    operator std::string_view() const { return view(); }
+    bool operator==(std::string_view other) const { return view() == other; }
 
 private:
-    std::shared_ptr<const char> data_;
+    std::shared_ptr<const char[]> data_;
     size_t size_;
 };
 
 // must ensure that there are no partial reads
-using FileAccess = std::function<FileData(PackedLocation)>;
+using FileAccess = std::function<SharedBuffer(PackedLocation)>;
 
 } // namespace webtiles

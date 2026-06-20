@@ -14,10 +14,10 @@ class ReaderImpl : public Reader {
 public:
     explicit ReaderImpl(const FileAccess& fileAccess);
 
-    FileData readMetadata() const final;
+    SharedBuffer readMetadata() const final;
     std::string extendedHeader() const final { return extendedHeader_; }
 
-    FileData readTileData(TileId tileId) const final;
+    SharedBuffer readTileData(TileId tileId) const final;
     PackedLocation readTileLocation(TileId tileId) const final;
 
     internal::TilesRange allTiles() const final;
@@ -29,7 +29,7 @@ private:
     std::string extendedHeader_;
 };
 
-FileData ReaderImpl::readMetadata() const
+SharedBuffer ReaderImpl::readMetadata() const
 {
     const fbs::FileHeader& fileHeader = header_.file_header();
     return fileAccess_({fileHeader.metadata_offset(), fileHeader.metadata_size()});
@@ -55,7 +55,7 @@ ReaderImpl::ReaderImpl(const FileAccess& fileAccess)
         fileHeader.extended_offset(), fileHeader.extended_size());
 }
 
-FileData ReaderImpl::readTileData(TileId tileId) const
+SharedBuffer ReaderImpl::readTileData(TileId tileId) const
 {
     return fileAccess_(readTileLocation(tileId));
 }
@@ -120,7 +120,7 @@ std::unique_ptr<Reader> createFileReader(const std::string& filePath)
         auto data = std::make_shared<std::string>(static_cast<size_t>(location.size), 0);
         fstream->seekg(location.offset);
         fstream->read(data->data(), data->size());
-        return FileData{data};
+        return SharedBuffer{data};
     });
 }
 

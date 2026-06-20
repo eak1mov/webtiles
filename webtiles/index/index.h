@@ -14,7 +14,7 @@ namespace webtiles::index {
 
 // Index api for custom file formats
 
-IndexData writeIndex(const fbs::IndexHeader& header, IndexMap tileIndex);
+IndexData writeIndex(const fbs::IndexHeader& header, IndexMap indexMap);
 
 IndexMap readIndex(const fbs::IndexHeader& header, std::string_view indexData);
 

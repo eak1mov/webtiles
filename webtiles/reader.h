@@ -11,10 +11,10 @@ class Reader {
 public:
     virtual ~Reader() = default;
 
-    virtual FileData readMetadata() const = 0;
+    virtual SharedBuffer readMetadata() const = 0;
     virtual std::string extendedHeader() const = 0;
 
-    virtual FileData readTileData(TileId tileId) const = 0;
+    virtual SharedBuffer readTileData(TileId tileId) const = 0;
     virtual PackedLocation readTileLocation(TileId tileId) const = 0;
 
     // Usage: for (const auto& [tileId, tileData] : reader->allTiles()) { ... }
