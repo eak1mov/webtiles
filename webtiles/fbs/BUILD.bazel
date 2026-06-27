@@ -46,6 +46,7 @@ $(location @flatbuffers//:flatc) --lua $(SRCS)
 cp ./webtiles/fbs/* $(@D)
 """,
     tools = ["@flatbuffers//:flatc"],
+    visibility = ["//visibility:public"],
 )
 
 genrule(
@@ -75,10 +76,10 @@ genrule(
     ],
     cmd = """
 $(location @flatbuffers//:flatc) --ts --ts-no-import-ext --ts-omit-entrypoint $(SRCS)
-find ./webtiles -name "*.ts" -exec sed -i "s/\\.\\.\\/webtiles\\///g" {} +
 cp ./webtiles/fbs/* $(@D)
 """,
     tools = ["@flatbuffers//:flatc"],
+    visibility = ["//visibility:public"],
 )
 
 genrule(
@@ -111,4 +112,5 @@ $(location @flatbuffers//:flatc) --go --go-namespace "fbs" $(SRCS)
 cp ./fbs/* $(@D)
 """,
     tools = ["@flatbuffers//:flatc"],
+    visibility = ["//visibility:public"],
 )
